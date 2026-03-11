@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico Completo - iPhone</title>
+    <style>
+        :root {
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+            --text-muted: #86868b;
+            --accent: #0071e3;
+            --accent-hover: #0077ed;
+            --success: #34c759;
+            --danger: #ff3b30;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .category {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02), 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .category h2 {
+            font-size: 1.3rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .test-item:last-child {
+            border-bottom: none;
+        }
+
+        .test-info {
+            flex: 1;
+            padding-right: 15px;
+        }
+
+        .test-name {
+            font-weight: 500;
+            font-size: 1rem;
+            display: block;
+        }
+
+        .test-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Toggle Switch Style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #e9e9ea;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Modal Result */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 20px auto;
+        }
+
+        .score-excellent { background-color: var(--success); }
+        .score-good { background-color: #ff9f0a; }
+        .score-bad { background-color: var(--danger); }
+
+        .modal h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .btn-close {
+            background: #e9e9ea;
+            color: var(--text-main);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Diagnóstico iPhone</h1>
+        <p class="subtitle">Marque apenas os itens que estão funcionando perfeitamente.</p>
+    </header>
+
+    <form id="checklist-form">
+        <div class="category">
+            <h2>📱 Tela e Display</h2>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Toque (Touch Screen)</span>
+                    <span class="test-desc">Teste toda a área da tela, sem falhas ou toques fantasmas.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Display sem manchas/Dead Pixels</span>
+                    <span class="test-desc">Verifique em fundo branco e fundo preto.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">True Tone & Brilho Automático</span>
+                    <span class="test-desc">Ative e desative o True Tone nas configurações de tela.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="category">
+            <h2>📸 Câmeras e Sensores Ópticos</h2>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Câmera Traseira Principal (1x)</span>
+                    <span class="test-desc">Foco rápido, sem manchas escuras e sem tremedeira/zumbido (OIS).</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Câmeras Auxiliares (0.5x, 2x, 3x)</span>
+                    <span class="test-desc">Alterne entre as lentes. Todas devem abrir e focar corretamente.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Câmera Frontal</span>
+                    <span class="test-desc">Teste foto e foco no modo retrato.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Face ID / Touch ID</span>
+                    <span class="test-desc">Configure um rosto ou biometria para garantir que o sensor funciona.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Flash / Lanterna</span>
+                    <span class="test-desc">Teste a intensidade do brilho na central de controle.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="category">
+            <h2>🔊 Áudio e Microfones</h2>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Alto-falante Superior (Auricular)</span>
+                    <span class="test-desc">Faça uma ligação ou toque um áudio estéreo. Não deve chiar.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Alto-falante Inferior</span>
+                    <span class="test-desc">Teste música no volume máximo, verifique chiados.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Microfone Inferior (Gravador)</span>
+                    <span class="test-desc">Grave um áudio no app Gravador e ouça a qualidade.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Microfone Traseiro/Frontal (Vídeo)</span>
+                    <span class="test-desc">Grave um vídeo com a câmera traseira e frontal falando perto.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="category">
+            <h2>📡 Conectividade e Sensores</h2>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Wi-Fi e Bluetooth</span>
+                    <span class="test-desc">Conecta rapidamente e encontra redes/dispositivos próximos.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Rede Celular (Chip/eSIM)</span>
+                    <span class="test-desc">Sobe sinal, faz ligação e navega no 4G/5G.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Sensor de Proximidade</span>
+                    <span class="test-desc">Durante uma ligação ou áudio no WhatsApp, a tela apaga ao colocar no ouvido.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Giroscópio / Acelerômetro</span>
+                    <span class="test-desc">O aplicativo Bússola funciona e a tela gira no YouTube.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="category">
+            <h2>⚙️ Botões, Bateria e Estrutura</h2>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Botões de Volume e Power</span>
+                    <span class="test-desc">Clique firme, sem afundar, respondendo prontamente.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Chave de Silencioso / Botão de Ação</span>
+                    <span class="test-desc">Aciona e desaciona o modo silencioso com sucesso.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Motor de Vibração (Taptic Engine)</span>
+                    <span class="test-desc">Vibração limpa, firme e sem barulho metálico solto.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Carregamento (Cabo e Indução)</span>
+                    <span class="test-desc">Reconhece o cabo dos dois lados e carrega no MagSafe/Qi.</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="test-item">
+                <div class="test-info">
+                    <span class="test-name">Carcaça e Vidros Traseiros</span>
+                    <span class="test-desc">Sem trincados, sem sinais de inchaço na bateria (tela levantando).</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="test-checkbox"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="calcularNota()">Calcular Resultado da Qualidade</button>
+    </form>
+</div>
+
+<div class="modal" id="resultModal">
+    <div class="modal-content">
+        <div class="score-circle" id="scoreCircle">100</div>
+        <h3 id="resultTitle">Excelente</h3>
+        <p id="resultText">Aparelho em perfeitas condições de funcionamento.</p>
+        <button class="btn-close" onclick="fecharModal()">Concluir Diagnóstico</button>
+    </div>
+</div>
+
+<script>
+    function calcularNota() {
+        const checkboxes = document.querySelectorAll('.test-checkbox');
+        const totalTests = checkboxes.length;
+        let passedTests = 0;
+
+        checkboxes.forEach(cb => {
+            if (cb.checked) {
+                passedTests++;
+            }
+        });
+
+        // Calcula a nota de 0 a 10 (ex: 9.5)
+        const grade = (passedTests / totalTests) * 10;
+        const percentage = Math.round((passedTests / totalTests) * 100);
+
+        exibirResultado(grade, percentage);
+    }
+
+    function exibirResultado(grade, percentage) {
+        const modal = document.getElementById('resultModal');
+        const circle = document.getElementById('scoreCircle');
+        const title = document.getElementById('resultTitle');
+        const text = document.getElementById('resultText');
+
+        circle.textContent = grade.toFixed(1);
+
+        // Remove classes antigas
+        circle.classList.remove('score-excellent', 'score-good', 'score-bad');
+
+        if (percentage === 100) {
+            circle.classList.add('score-excellent');
+            title.textContent = "Aparelho Impecável!";
+            text.textContent = "Todos os componentes de hardware e software foram testados e aprovados.";
+        } else if (percentage >= 80) {
+            circle.classList.add('score-good');
+            title.textContent = "Aparelho Bom";
+            text.textContent = `Aparelho passou em ${percentage}% dos testes. Apresenta algumas falhas secundárias, mas é funcional.`;
+        } else {
+            circle.classList.add('score-bad');
+            title.textContent = "Atenção: Requer Reparos";
+            text.textContent = `Aparelho passou em apenas ${percentage}% dos testes. Possui avarias significativas que comprometem o uso.`;
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function fecharModal() {
+        document.getElementById('resultModal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
